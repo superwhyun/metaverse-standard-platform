@@ -1,6 +1,5 @@
 import type { StandardResult } from '@/types/standard-search';
-
-const STANDARD_SEARCH_MODEL = 'gpt-5-nano';
+import type { AiModelSetting } from '@/lib/ai-model-config';
 
 function extractResponseText(data: any): string {
   if (typeof data?.output_text === 'string' && data.output_text.trim()) {
@@ -101,7 +100,13 @@ function buildSystemPrompt() {
 6. 반드시 JSON 배열만 출력하세요. 설명 문구, 해설, 마크다운 코드펜스 금지`;
 }
 
-async function callOpenAI(apiKey: string, prompt: string, vectorStoreId: string, maxOutputTokens: number) {
+async function callOpenAI(
+  apiKey: string,
+  modelSetting: AiModelSetting,
+  prompt: string,
+  vectorStoreId: string,
+  maxOutputTokens: number,
+) {
   const response = await fetch('https://api.openai.com/v1/responses', {
     method: 'POST',
     headers: {
@@ -109,8 +114,8 @@ async function callOpenAI(apiKey: string, prompt: string, vectorStoreId: string,
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      model: STANDARD_SEARCH_MODEL,
-      reasoning: { effort: 'low' },
+      model: modelSetting.model,
+      reasoning: { effort: modelSetting.reasoningEffort },
       input: [{ role: 'user', content: prompt }],
       tools: [{ type: 'file_search', vector_store_ids: [vectorStoreId] }],
       max_output_tokens: maxOutputTokens,
@@ -128,12 +133,13 @@ async function callOpenAI(apiKey: string, prompt: string, vectorStoreId: string,
 export async function performAISearch(
   query: string,
   vectorStoreId: string,
-  apiKey: string
+  apiKey: string,
+  modelSetting: AiModelSetting,
 ): Promise<StandardResult[]> {
   try {
     const systemPrompt = buildSystemPrompt();
     const initialPrompt = `${systemPrompt}\n\n사용자 요구사항: ${query}`;
-    const data = await callOpenAI(apiKey, initialPrompt, vectorStoreId, 4096);
+    const data = await callOpenAI(apiKey, modelSetting, initialPrompt, vectorStoreId, 4096);
     const wasIncomplete = data?.status === 'incomplete' && data?.incomplete_details?.reason === 'max_output_tokens';
 
     let results = tryParseArray(extractResponseText(data)) || [];
@@ -145,7 +151,7 @@ export async function performAISearch(
       const continuationPrompt = `${systemPrompt}\n\n사용자 요구사항: ${query}\n\n이미 확보한 표준 ID: ${existingIds.join(', ') || '(없음)'}\n출력이 잘렸습니다. 이미 나열한 항목과 겹치지 않는 나머지 항목만 이어서 작성하세요. 전체 개수는 최대 8개를 넘지 마세요. 개수를 채우기 위해 관련성이 낮은 표준을 억지로 포함하지 마세요. 반드시 JSON 배열만 출력하세요.`;
 
       try {
-        const continuationData = await callOpenAI(apiKey, continuationPrompt, vectorStoreId, 2048);
+        const continuationData = await callOpenAI(apiKey, modelSetting, continuationPrompt, vectorStoreId, 2048);
         const moreResults = tryParseArray(extractResponseText(continuationData)) || [];
         const deduped = new Map<string, StandardResult>();
 

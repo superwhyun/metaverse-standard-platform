@@ -455,6 +455,23 @@ export const createAdminApiSettingsOperations = (db: DatabaseAdapter) => ({
   }
 });
 
+// AI model settings operations (one row per feature, see lib/ai-model-config.ts)
+export const createAiModelSettingsOperations = (db: DatabaseAdapter) => ({
+  getAll: async () => {
+    return await db.prepare('SELECT feature, model, reasoning_effort FROM ai_model_settings').all();
+  },
+  upsert: async (feature: string, model: string, reasoningEffort: string) => {
+    await db.prepare(`
+      INSERT INTO ai_model_settings (feature, model, reasoning_effort, updated_at)
+      VALUES (?, ?, ?, CURRENT_TIMESTAMP)
+      ON CONFLICT(feature) DO UPDATE SET
+        model = excluded.model,
+        reasoning_effort = excluded.reasoning_effort,
+        updated_at = CURRENT_TIMESTAMP
+    `).run([feature, model, reasoningEffort]);
+  }
+});
+
 // Standard Recommend Settings operations (singleton row, id = 1)
 export const createStandardRecommendSettingsOperations = (db: DatabaseAdapter) => ({
   get: async () => {

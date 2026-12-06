@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge"
 import { toast } from "./ui/use-toast"
 import { VTT_PROMPT } from "@/config/vtt-prompt"
 import { extractMeetingText, isSupportedMeetingFile } from "@/lib/meeting-file-text"
+import { fetchAiModelSetting } from "@/lib/ai-model-settings-client"
 
 interface BatchItem {
     id: string
@@ -125,6 +126,7 @@ CRITICAL: Output MUST be valid, parseable JSON. No markdown code blocks.
 `;
             const fullPrompt = `${usageInstructions}\n\nFilename: ${item.file.name}\n\nTranscript:\n${text}`
 
+            const modelSetting = await fetchAiModelSetting('report_generation')
             const response = await fetch('https://api.openai.com/v1/responses', {
                 method: 'POST',
                 headers: {
@@ -132,8 +134,8 @@ CRITICAL: Output MUST be valid, parseable JSON. No markdown code blocks.
                     'Authorization': `Bearer ${apiKey}`
                 },
                 body: JSON.stringify({
-                    model: 'gpt-5.6-terra',
-                    reasoning: { effort: 'low' },
+                    model: modelSetting.model,
+                    reasoning: { effort: modelSetting.reasoningEffort },
                     input: [{ role: 'user', content: fullPrompt }],
                     max_output_tokens: 4096
                 })

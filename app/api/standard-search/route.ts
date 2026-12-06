@@ -3,6 +3,7 @@ import { createDatabaseAdapter } from '@/lib/database-adapter';
 import { createStandardRecommendSettingsOperations, createAdminApiSettingsOperations } from '@/lib/database-operations';
 import { performAISearch } from '@/lib/standard-search-ai';
 import { getEnv } from '@/lib/env';
+import { getAiModelSetting } from '@/lib/ai-model-settings';
 
 export const runtime = 'edge';
 
@@ -59,7 +60,8 @@ export async function POST(request: NextRequest) {
       }, { status: 500 });
     }
 
-    const searchResults = await performAISearch(normalizedQuery, vectorStoreId, OPENAI_API_KEY);
+    const modelSetting = await getAiModelSetting(await createDatabaseAdapter(), 'standard_search');
+    const searchResults = await performAISearch(normalizedQuery, vectorStoreId, OPENAI_API_KEY, modelSetting);
 
     return NextResponse.json({
       status: 'completed',

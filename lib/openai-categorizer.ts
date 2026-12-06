@@ -3,6 +3,7 @@ import { getRequestContext } from '@cloudflare/next-on-pages';
 import { createDatabaseAdapter, DatabaseAdapter } from './database-adapter';
 import { createAdminApiSettingsOperations, createCategoryOperations } from './database-operations';
 import { getEnv } from './env';
+import { getAiModelSetting } from './ai-model-settings';
 
 interface Category {
   name: string;
@@ -60,9 +61,12 @@ export async function categorizeContent(
   const credential = options.apiKey ?? await resolveClassificationApiKey(db);
   if (!credential) throw new Error('OpenAI API key is not configured');
 
+  const modelSetting = await getAiModelSetting(db, 'classification');
+
   console.info('[tech-classify] request', {
     reportId: options.reportId,
-    model: 'gpt-5-nano',
+    model: modelSetting.model,
+    reasoningEffort: modelSetting.reasoningEffort,
     categoryCount: names.length,
     keySource: credential.source,
     titleLength: title.length,
@@ -77,8 +81,9 @@ export async function categorizeContent(
   let response;
   try {
     response = await new OpenAI({ apiKey: credential.key }).responses.create({
-      model: 'gpt-5-nano',
-      reasoning: { effort: 'low' },
+      model: modelSetting.model,
+      // The pinned SDK's type predates 'none'/'xhigh'; the value is passed through unchanged.
+      reasoning: { effort: modelSetting.reasoningEffort as OpenAI.ReasoningEffort },
       input: [
         {
           role: 'system',

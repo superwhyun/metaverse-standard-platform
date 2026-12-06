@@ -14,6 +14,7 @@ import { Badge } from "@/components/ui/badge"
 import { toast } from "./ui/use-toast"
 import { VTT_PROMPT } from "@/config/vtt-prompt"
 import { extractMeetingText, isSupportedMeetingFile } from "@/lib/meeting-file-text"
+import { fetchAiModelSetting } from "@/lib/ai-model-settings-client"
 
 interface Conference {
   id: number
@@ -350,6 +351,7 @@ CRITICAL:
       const fullPrompt = `${usageInstructions}\n\nFilename: ${file.name}\n\nTranscript:\n${text}`;
 
       // Use Responses API for GPT-5 models
+      const modelSetting = await fetchAiModelSetting('report_generation')
       const response = await fetch('https://api.openai.com/v1/responses', {
         method: 'POST',
         headers: {
@@ -357,8 +359,8 @@ CRITICAL:
           'Authorization': `Bearer ${apiKey}`
         },
         body: JSON.stringify({
-          model: 'gpt-5.6-terra',
-          reasoning: { effort: 'low' },
+          model: modelSetting.model,
+          reasoning: { effort: modelSetting.reasoningEffort },
           input: [
             { role: 'user', content: fullPrompt }
           ],

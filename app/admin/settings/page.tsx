@@ -12,6 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAuth } from '@/hooks/use-auth';
 import { Loader2, AlertCircle, CheckCircle } from 'lucide-react';
 import { AdminColorTheme } from '@/components/admin-color-theme';
+import { AdminAiModelSettings } from '@/components/admin-ai-model-settings';
 import { useEffect } from 'react';
 
 function ApiSettings() {
@@ -294,8 +295,9 @@ export default function AdminSettingsPage() {
             <AdminColorTheme currentTheme={(theme as 'light' | 'dark') || 'light'} />
           </TabsContent>
 
-          <TabsContent value="api">
+          <TabsContent value="api" className="space-y-6">
             <ApiSettings />
+            <AdminAiModelSettings />
           </TabsContent>
         </Tabs>
 
