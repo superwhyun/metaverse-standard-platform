@@ -46,10 +46,6 @@ data_export.sql
 coverage
 *.lcov
 .nyc_output
-utils/auto-report/data/
-utils/auto-report/done/
-utils/auto-report/result/
-utils/auto-report/.tmp_uploads/
 
 # Editor directories and files
 .idea

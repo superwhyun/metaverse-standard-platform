@@ -5,9 +5,7 @@
   "main": "md-to-report.js",
   "scripts": {
     "import": "node md-to-report.js",
-    "example": "node md-to-report.js --file example-report.md --dry-run",
-    "sync-standards": "node sync-standard-catalog.js sync",
-    "search-standards": "node sync-standard-catalog.js search"
+    "example": "node md-to-report.js --file example-report.md --dry-run"
   },
   "dependencies": {
     "gray-matter": "^4.0.3",
