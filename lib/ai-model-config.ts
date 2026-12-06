@@ -5,7 +5,7 @@
 export const AI_FEATURES = ['classification', 'standard_search', 'report_generation'] as const;
 export type AiFeature = (typeof AI_FEATURES)[number];
 
-export const REASONING_EFFORTS = ['none', 'minimal', 'low', 'medium', 'high', 'xhigh'] as const;
+export const REASONING_EFFORTS = ['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max'] as const;
 export type ReasoningEffort = (typeof REASONING_EFFORTS)[number];
 
 export interface AiModelSetting {
@@ -30,12 +30,13 @@ export const AI_FEATURE_LABELS: Record<AiFeature, { label: string; description: 
   },
 };
 
-export const MODEL_SUGGESTIONS = ['gpt-5-nano', 'gpt-5-mini', 'gpt-5', 'gpt-sol-6.2'] as const;
+// gpt-5 / gpt-5-mini / gpt-5-nano shut down on 2026-12-11; these are OpenAI's listed replacements.
+export const MODEL_SUGGESTIONS = ['gpt-6-luna', 'gpt-6.1-terra', 'gpt-6.2-sol'] as const;
 
 export const DEFAULT_AI_MODEL_SETTINGS: AiModelSettings = {
-  classification: { model: 'gpt-5-nano', reasoningEffort: 'low' },
-  standard_search: { model: 'gpt-5-nano', reasoningEffort: 'low' },
-  report_generation: { model: 'gpt-sol-6.2', reasoningEffort: 'medium' },
+  classification: { model: 'gpt-6-luna', reasoningEffort: 'low' },
+  standard_search: { model: 'gpt-6-luna', reasoningEffort: 'low' },
+  report_generation: { model: 'gpt-6.2-sol', reasoningEffort: 'medium' },
 };
 
 const MODEL_NAME_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:/-]{0,99}$/;

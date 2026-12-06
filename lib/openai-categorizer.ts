@@ -82,7 +82,7 @@ export async function categorizeContent(
   try {
     response = await new OpenAI({ apiKey: credential.key }).responses.create({
       model: modelSetting.model,
-      // The pinned SDK's type predates 'none'/'xhigh'; the value is passed through unchanged.
+      // The pinned SDK's type predates 'none'/'xhigh'/'max'; the value is passed through unchanged.
       reasoning: { effort: modelSetting.reasoningEffort as OpenAI.ReasoningEffort },
       input: [
         {

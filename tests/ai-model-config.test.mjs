@@ -6,12 +6,20 @@ import {
   parseAiModelSettingsInput,
 } from '../lib/ai-model-config.ts';
 
-test('keeps the previous hard-coded models as defaults', () => {
+test('defaults to the replacements for the retired gpt-5 family', () => {
   assert.deepEqual(DEFAULT_AI_MODEL_SETTINGS, {
-    classification: { model: 'gpt-5-nano', reasoningEffort: 'low' },
-    standard_search: { model: 'gpt-5-nano', reasoningEffort: 'low' },
-    report_generation: { model: 'gpt-sol-6.2', reasoningEffort: 'medium' },
+    classification: { model: 'gpt-6-luna', reasoningEffort: 'low' },
+    standard_search: { model: 'gpt-6-luna', reasoningEffort: 'low' },
+    report_generation: { model: 'gpt-6.2-sol', reasoningEffort: 'medium' },
   });
+});
+
+test('accepts max reasoning effort', () => {
+  const result = parseAiModelSettingsInput({
+    ...DEFAULT_AI_MODEL_SETTINGS,
+    report_generation: { model: 'gpt-6.2-sol', reasoningEffort: 'max' },
+  });
+  assert.equal(result.ok, true);
 });
 
 test('overlays valid stored rows on defaults and ignores invalid ones', () => {
@@ -31,13 +39,13 @@ test('overlays valid stored rows on defaults and ignores invalid ones', () => {
 
 test('accepts a complete settings payload and trims model names', () => {
   const result = parseAiModelSettingsInput({
-    classification: { model: ' gpt-5-nano ', reasoningEffort: 'minimal' },
+    classification: { model: ' gpt-6-luna ', reasoningEffort: 'none' },
     standard_search: { model: 'gpt-5-mini', reasoningEffort: 'low' },
-    report_generation: { model: 'gpt-sol-6.2', reasoningEffort: 'xhigh' },
+    report_generation: { model: 'gpt-6.2-sol', reasoningEffort: 'xhigh' },
   });
 
   assert.equal(result.ok, true);
-  assert.equal(result.value.classification.model, 'gpt-5-nano');
+  assert.equal(result.value.classification.model, 'gpt-6-luna');
   assert.equal(result.value.report_generation.reasoningEffort, 'xhigh');
 });
 
@@ -50,6 +58,6 @@ test('rejects payloads with a missing feature, bad model, or bad effort', () => 
 
   assert.equal(parseAiModelSettingsInput({ ...valid, classification: { model: '', reasoningEffort: 'low' } }).ok, false);
   assert.equal(parseAiModelSettingsInput({ ...valid, classification: { model: 'gpt 5', reasoningEffort: 'low' } }).ok, false);
-  assert.equal(parseAiModelSettingsInput({ ...valid, classification: { model: 'gpt-5', reasoningEffort: 'max' } }).ok, false);
+  assert.equal(parseAiModelSettingsInput({ ...valid, classification: { model: 'gpt-6-luna', reasoningEffort: 'ultra' } }).ok, false);
   assert.equal(parseAiModelSettingsInput(null).ok, false);
 });
